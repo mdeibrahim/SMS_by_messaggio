@@ -116,3 +116,21 @@ Further improvements (suggested)
 - Add admin model registrations (if not present) for `SentMessage` and `WebhookEvent`.
 - Add unit tests for the signature verification logic.
 - Support other signature encodings (base64) if your provider uses them.
+
+
+
+For check webhook in terminal:
+
+# compute signature (Linux/Mac)
+printf '%s' '{"test":"payload"}' > test.json
+python - <<'PY'
+import hmac,hashlib
+body=open('test.json','rb').read()
+print(hmac.new(b'<webhook_secrat>', body, hashlib.sha256).hexdigest())
+PY
+
+# then send to the endpoint with the signature
+curl -v -X POST 'https://03d105c24e16.ngrok-free.app/webhooks/messages/' \
+  -H 'Content-Type: application/json' \
+  -H 'X-Messaggio-Signature: <hex-from-above>' \
+  --data-binary @test.json
